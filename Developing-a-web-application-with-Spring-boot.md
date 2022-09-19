@@ -5,8 +5,8 @@ The application will be able to retrieve information from a server and will have
 % IMAGE
 
 The application follows the MVC architecture and is thus composed of several files as illustrated below:
+![application architecture](https://github.com/Cprudhomme/tutorials/blob/main/001_architecture.drawio.png)
 
-% IMAGE
 
 The front-end application comprises an HTML web page called `home.html`, a CSS file called `home.css`, and a Javascript file called `home.js`.
 The back-end of the application is composed of the main java class called `main.java`, a controller called `HomeControler.java`, a model called `HomeModel.java`, and two other models called `DataModel.java` and `Progress.java`.
