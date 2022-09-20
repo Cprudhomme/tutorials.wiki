@@ -42,8 +42,150 @@ Now is the time to create the web application!
 
 
 ### Front-end 
+
+The front-end part is divided into  HTML, CSS, and Javascript files.
+
+#### HTML
 Let's start with the HTML file `home.html` that we create in the folder `template`.
 
+First, we import the `home.css` that will be located in the static folder, another stylesheet for the progress bar, the JQuery and AJAX library and the `home.js` file that will also be located in the static folder.
+
+```html
+<head>
+    <meta charset="UTF-8">
+    <title> Developing a web application with Spring boot</title>
+    <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <script src="https://code.jquery.com/jquery-latest.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+    <script  src="home.js" ></script>
+</head>
+```
+
+Then we create the body and a first section containing the form that request data from the server
+```html
+<body>
+    <h1> Developing a web application with Spring boot</h1>
+    <section>
+        <form th:action="@{/data}" method="post">
+            <input type="submit" value="Get data from the server" />
+        </form>
+    </section>
+```
+The URI called by the post method is `/data`. On the back-end side, we will see how listening and answering such requests on the server side.
+
+Next, we create a section containing the progress bar and an upper message corresponding to the status of the back-end processing:
+
+```html
+    <section>
+        <div id="progressbarDiv">
+            <p id="progress-content">progress message</p>
+            <div class="w3-light-grey w3-round">
+                <div id="progressbar" class="w3-container w3-round w3-blue" style="width:0%">0%</div>
+            </div>
+        </div>
+    </section>
+```
+We assign to the progress bar some style that come from `w3` API, previously linked in the header.
+
+Then we add the last section used to display a message from the server (such as an error message), and the information retrieved ( ID and name)
+```html
+ <section>
+        <p th:if="${message}" th:text="${message}"/>
+        <p th:if="${id}" th:text="'ID:'+${id}+ ' Name:'+${name}"/>
+    </section>
+```
+#### CSS
+For the CSS, we create the file `home.css` with the following basic style:
+```css
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-kerning: auto;
+}
+html {
+  font-size: 12pt;
+  line-height: 1.4;
+  font-weight: 400;
+  font-family: 'Helvetica Neue', 'Myriad Pro', 'Segoe UI', Myriad, Helvetica, 'Lucida Grande', 'DejaVu Sans Condensed', 'Liberation Sans', 'Nimbus Sans L', Tahoma, Geneva, Arial, sans-serif;
+}
+body {
+  padding: 1em;
+  margin: 0 auto;
+  max-width: 800px;
+}
+code,
+pre,
+blockquote {
+  padding: .2em;
+  background: rgba(0,0,0,.1);
+}
+code,
+pre {
+  font-family: Consolas, "Andale Mono WT", "Andale Mono", "Lucida Console", "Lucida Sans Typewriter", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Liberation Mono", "Nimbus Mono L", Monaco, "Courier New", Courier, monospace;
+}
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 .5em 0;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+[class*=float-] {
+  margin: 0 auto 1em auto;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  clear: both;
+}
+@media (min-width: 600px) {
+  h1 { font-size: 300%; }
+  h2 { font-size: 200%; }
+  h3 { font-size: 180%; }
+  h4 { font-size: 160%; }
+  h5 { font-size: 140%; }
+  h6 { font-size: 120%; }
+  [class*=float-] {
+    max-width: 40%;
+  }
+  .float-left {
+    float: left;
+    margin: 0 1em .5em 0;
+  }
+  .float-right {
+    float: right;
+    margin: 0 0 .5em 1em;
+  }
+}
+```
+#### JS
+
+The javascript part aims to ask the server for the process states and update the view `home.html` accordingly.` Such process is carry out by the `frame`function such as follow:
+```js
+
+```
+To optain a dynamique update, the server will be call every 500ms by using the function `setInterval(frame, 500);
+```js
+ function frame() {
+
+                              if (width >= 100) {
+                                         console.log("task is completed"+width);
+                                         clearInterval(id);
+                                        // Process to do when the progress bar is 100% window.location.href = "completed_url";
+                              } else {
+                                         console.log(width);
+                                         $.ajax({
+                                                url: "http://localhost:8080/progress"
+                                                 }).then(function(data) {
+                                                        $('#progressbar').css('width', data.value + '%');
+                                                        document.getElementById("progressbar").innerHTML = data.value * 1 + '%';
+                                                        width = data.value;
+                                                         document.getElementById("progress-content").innerHTML =data.message;
+                                                     });
+                              }
+                          }
+```
 ## Back-end 
 
 ### Run the project with maven
