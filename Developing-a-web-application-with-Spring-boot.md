@@ -8,16 +8,16 @@ The application follows the MVC architecture and is thus composed of several fil
 ![application architecture](https://github.com/Cprudhomme/tutorials/blob/main/001_architecture.drawio.png)
 
 The front-end application comprises an HTML web page called `home.html`, a CSS file called `home.css`, and a Javascript file called `home.js`.
-The back-end of the application is composed of the main java class called `main.java`, a controller called `HomeControler.java`, a model called `HomeModel.java`, and two other models called `DataModel.java` and `Progress.java`.
+The back-end of the application is composed of the main java class called `main.java`, a controller called `HomeController.java`, a model called `HomeModel.java`, and two other models called `DataModel.java` and `Progress.java`.
 
 Let's take a look at the application workflow illustrated below:
 
 ![workflow of the application](https://github.com/Cprudhomme/tutorials/blob/main/001_workflow.png)
 
-The HTML page gives a home page to the user allowing him to call the server resources via a button. When the user clicks on the button, a `post` request is sent to the server via `HomeControler.java`, asking it to return data (in this case, an ID and a name). `HomeControler.java` retrieves the data from the `HomeModel.java` and sends them back to `home.html`, which displays them. 
+The HTML page gives a home page to the user allowing him to call the server resources via a button. When the user clicks on the button, a `post` request is sent to the server via `HomeController.java`, asking it to return data (in this case, an ID and a name). `HomeController.java` retrieves the data from the `HomeModel.java` and sends them back to `home.html`, which displays them. 
 In a second time, we simulate long computation on the server side that creates page freezing. To give better user feedback, we add a progress bar with a status message that is asynchronously updated with AJAX. 
 
-In a second step, we simulate a long computation on the server side that creates a page freeze. To give better feedback to the user, we add a progress bar with a status message. This progress bar is updated asynchronously with AJAX. For that, a script in `home.js` send a `get` request to  `HomeControler.java` asking for the progress. Then `HomeControler.java` get the process via `Progress.java` and return it to `home.js` that updates the HTML page. 
+In a second step, we simulate a long computation on the server side that creates a page freeze. To give better feedback to the user, we add a progress bar with a status message. This progress bar is updated asynchronously with AJAX. For that, a script in `home.js` send a `get` request to  `HomeController.java` asking for the progress. Then `HomeController.java` get the process via `Progress.java` and return it to `home.js` that updates the HTML page. 
 
 ## Initialization 
 First, go to [sprint initializr](https://start.spring.io/) and set the parameters:
@@ -264,7 +264,7 @@ Now it is time to write the back-end side!
 ## Back-end 
 
 ### Run the project with maven
-The backend is composed of 5 java classes. The first class is the main class that we just ignore for this tutorial, the second is the controller `HomeControler.java`, the third is the main model `HomeModel.java`, the fourth is the sub-model `DataModel.java` used to provide the value requested by the view, and the last is the `Progress.java` used to give feedback about the process stages to retrieve the data.
+The backend is composed of 5 java classes. The first class is the main class that we just ignore for this tutorial, the second is the controller `HomeController.java`, the third is the main model `HomeModel.java`, the fourth is the sub-model `DataModel.java` used to provide the value requested by the view, and the last is the `Progress.java` used to give feedback about the process stages to retrieve the data.
 
 
 ### Models
@@ -377,10 +377,87 @@ public class HomeModel implements Runnable {
 }
 ```
 ### Controler 
+It is time to finish this small web application by creating the controller. The controller is the core of a web application. Usually, we have on lr for each view (HTML page).
+
+First we initialise the controller as follow:
+```java
+package info.ponciano.Springtutorial001;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+@Controller
+public class HomeController {
+    private HomeModel model;
+
+    public HomeController() {
+        model = new HomeModel();
+    }
+```
+Due to the view previously created, the controller has to listen and answer the following URLs:
+* /
+* /progress
+* /data
+
+The first method answering the URL `/` return a String corresponding to the HTML file name stored in the folder `template`. Spring does the rest !
+
+```java
+ @GetMapping("/")
+    public String getHome(){
+        return "home";
+    }
+``` 
+The second method answering the URL `/process` return a Java instance of `Progress` extracted from the model.
+```java
+    @GetMapping( "/progress")
+    public @ResponseBody Progress getProgress() {
+        return this.model.getProgress();
+    }
+``` 
 
 
+We get the following code for `HomeContoller.java`
+```java
+package info.ponciano.Springtutorial001;
 
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+@Controller
+public class HomeController {
+    private HomeModel model;
 
+    public HomeController() {
+        model = new HomeModel();
+    }
+
+    @GetMapping("/")
+    public String getHome(){
+        return "home";
+    }
+
+    @GetMapping( "/progress")
+    public @ResponseBody Progress getProgress() {
+        return this.model.getProgress();
+    }
+
+    @PostMapping("/data")
+    public String getData( Model model)  {
+        this.model.run();
+        DataModel data = this.model.getData();
+        //add attributes to the model
+        model.addAttribute("id",data.getId());
+        model.addAttribute("name",data.getName());
+        return "home";
+    }
+}
+
+``` 
 ## Running the Web App
 First, compile the project with the command `maven package`. Then run the project with the command ` java -jar .\target\springTutorial-0.0.1-SNAPSHOT.jar`. It is usually easier to use IDE such as [inteliJ](https://www.jetbrains.com/idea/)
