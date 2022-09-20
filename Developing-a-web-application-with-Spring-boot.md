@@ -95,6 +95,46 @@ Then we add the last section used to display a message from the server (such as 
         <p th:if="${id}" th:text="'ID:'+${id}+ ' Name:'+${name}"/>
     </section>
 ```
+Thus we obtain the following file:
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title> Developing a web application with Spring boot</title>
+    <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <script src="https://code.jquery.com/jquery-latest.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+    <script  src="home.js" ></script>
+</head>
+<body>
+    <h1> Developing a web application with Spring boot</h1>
+
+
+    <section>
+        <form th:action="@{/data}" method="post">
+            <input type="submit" value="Get data from the server" />
+        </form>
+    </section>
+
+    <section>
+        <div id="progressbarDiv">
+            <p id="progress-content">progress message</p>
+            <div class="w3-light-grey w3-round">
+                <div id="progressbar" class="w3-container w3-round w3-blue" style="width:0%">0%</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <p th:if="${message}" th:text="${message}"/>
+        <p th:if="${id}" th:text="'ID:'+${id}+ ' Name:'+${name}"/>
+    </section>
+</body>
+</html>
+```
+
 #### CSS
 For the CSS, we create the file `home.css` with the following basic style:
 ```css
@@ -161,32 +201,37 @@ h1, h2, h3, h4, h5, h6 {
 ```
 #### JS
 
-The javascript part aims to ask the server for the process states and update the view `home.html` accordingly.` Such process is carry out by the `frame`function such as follow:
+The javascript part aims to ask the server for the process states and update the view `home.html` accordingly.` Such process is carry out by the `frame` function such as follow:
 ```js
 
 ```
-To optain a dynamique update, the server will be call every 500ms by using the function `setInterval(frame, 500);
+To optain a dynamique update, the server will be called every 500ms by using the function `setInterval(frame, 500);
 ```js
  var width = 0;
- function frame() {
+     function frame() {
 
-                              if (width >= 100) {
-                                         console.log("task is completed"+width);
-                                         clearInterval(id);
-                                        // Process to do when the progress bar is 100% window.location.href = "completed_url";
-                              } else {
-                                         console.log(width);
-                                         $.ajax({
-                                                url: "http://localhost:8080/progress"
-                                                 }).then(function(data) {
-                                                        $('#progressbar').css('width', data.value + '%');
-                                                        document.getElementById("progressbar").innerHTML = data.value * 1 + '%';
-                                                        width = data.value;
-                                                         document.getElementById("progress-content").innerHTML =data.message;
-                                                     });
-                              }
-                          }
+          if (width >= 100) {
+                     console.log("task is completed"+width);
+                     clearInterval(id);
+                    // Process to do when the progress bar is 100% window.location.href = "completed_url";
+          } else {
+                     console.log(width);
+                     $.ajax({
+                            url: "http://localhost:8080/progress"//local URI that should be adapt to the SERVER URI
+                             }).then(function(data) {//retrieves the data provided by the server 
+                                    $('#progressbar').css('width', data.value + '%');
+                                    document.getElementById("progressbar").innerHTML = data.value * 1 + '%';
+                                    width = data.value;
+                                     document.getElementById("progress-content").innerHTML =data.message;
+                                 });
+          }
+      }
+});
 ```
+A variable `width` is used to know when the progress bar is full to apply other processes if necessary.
+In the `frame` function, the progress bar value and width are dynamically changed according to the data retrieved by AJAX in the `data` variable.
+It is important to note that the fields `data.value` and `data.message` must have the same name as the fields in the class where they come from the server (`Process.java`).
+This function request the data at the URI `http://localhost:8080/progress` that should be adapted to the server URI. We will see in the back-end process how to listen to the get request `/process` and answer it.
 ## Back-end 
 
 ### Run the project with maven
