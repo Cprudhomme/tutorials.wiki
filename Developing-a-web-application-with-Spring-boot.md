@@ -264,5 +264,123 @@ Now it is time to write the back-end side!
 ## Back-end 
 
 ### Run the project with maven
+The backend is composed of 5 java classes. The first class is the main class that we just ignore for this tutorial, the second is the controller `HomeControler.java`, the third is the main model `HomeModel.java`, the fourth is the sub-model `DataModel.java` used to provide the value requested by the view, and the last is the `Progress.java` used to give feedback about the process stages to retrieve the data.
 
+
+### Models
+Let's start with models. `DataModel.java` and  `Progress.java` are very straightforward. However, the fields are parsed by Spring for answering data request, so we have to carefully consider their field names.
+
+We have the following code for `DataModel.java`:
+ ```java
+package info.ponciano.Springtutorial001;
+public class DataModel {
+    private int id;
+    private String name;
+
+    public DataModel(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+}
+
+```
+Same wise, we have the following code for `Progress.java`:
+ ```java
+package info.ponciano.Springtutorial001;
+public class Progress {
+    private int value;
+    private String message;
+
+    public Progress(int value, String message) {
+        this.value = value;
+        this.message = message;
+    }
+
+    public int getValue() {
+        return value;
+    }
+
+    public void setValue(int value) {
+        this.value = value;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+    @Override
+    public String toString() {
+        return "Progress{" +
+                "value=" + value +
+                ", message='" + message + '\'' +
+                '}';
+    }
+}
+```
+The most important model part is in `HomeModel.java`, which coordinates the other models. 
+In this model, the run function is added to simulate the data retrieving process and update the progress status defined as a field.
+Thus, we get the following code:
+```java 
+package info.ponciano.Springtutorial001;
+
+public class HomeModel implements Runnable {
+    private Progress progress;
+    private DataModel data;
+
+    public HomeModel() {
+        this.progress = new Progress(-1, "No work in process");
+        this.data = new DataModel(1, "Ponciano");
+    }
+
+    public Progress getProgress() {
+        return progress;
+    }
+
+    public DataModel getData() {
+        return data;
+    }
+    @Override
+    public void run() {
+        this.progress.setValue(0);
+        this.progress.setMessage("Retrieving data...");
+
+        // processing simulation
+        int compute = 10000000;
+        for (int i = 0; i < compute; i++) {
+            System.out.println(i);
+            this.progress.setValue(i*100/compute);
+        }
+
+
+        this.progress.setValue(100);
+        this.progress.setMessage("Completed!");
+    }
+}
+```
+### Controler 
+
+
+
+
+
+## Running the Web App
 First, compile the project with the command `maven package`. Then run the project with the command ` java -jar .\target\springTutorial-0.0.1-SNAPSHOT.jar`. It is usually easier to use IDE such as [inteliJ](https://www.jetbrains.com/idea/)
