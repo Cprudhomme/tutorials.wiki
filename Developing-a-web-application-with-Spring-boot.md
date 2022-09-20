@@ -201,11 +201,7 @@ h1, h2, h3, h4, h5, h6 {
 ```
 #### JS
 
-The javascript part aims to ask the server for the process states and update the view `home.html` accordingly.` Such process is carry out by the `frame` function such as follow:
-```js
-
-```
-To optain a dynamique update, the server will be called every 500ms by using the function `setInterval(frame, 500);
+The javascript part aims to ask the server for the process states and update the view `home.html` accordingly.` Such process is carry out by the `frame` function such as follows:
 ```js
  var width = 0;
      function frame() {
@@ -232,6 +228,39 @@ A variable `width` is used to know when the progress bar is full to apply other 
 In the `frame` function, the progress bar value and width are dynamically changed according to the data retrieved by AJAX in the `data` variable.
 It is important to note that the fields `data.value` and `data.message` must have the same name as the fields in the class where they come from the server (`Process.java`).
 This function request the data at the URI `http://localhost:8080/progress` that should be adapted to the server URI. We will see in the back-end process how to listen to the get request `/process` and answer it.
+
+To obtain a dynamic update, the server will be called every 500ms by using the function `setInterval(frame, 500);
+```js
+    var id = setInterval(frame, 500);
+```
+Thus we obtain the following code for `home.js`:
+```js
+ $(document).ready(function () {
+    var width = 0;
+
+    var id = setInterval(frame, 500);
+    function frame() {
+
+          if (width >= 100) {
+                     console.log("task is completed"+width);
+                     clearInterval(id);
+                    // Process to do when the progress bar is 100% window.location.href = "completed_url";
+          } else {
+                     console.log(width);
+                     $.ajax({
+                            url: "http://localhost:8080/progress"//local URI that should be adapt to the SERVER URI
+                             }).then(function(data) {//retrieves the data provided by the server
+                                    $('#progressbar').css('width', data.value + '%');
+                                    document.getElementById("progressbar").innerHTML = data.value * 1 + '%';
+                                    width = data.value;
+                                     document.getElementById("progress-content").innerHTML =data.message;
+                                 });
+          }
+      }
+});
+```
+Now it is time to write the back-end side!
+
 ## Back-end 
 
 ### Run the project with maven
