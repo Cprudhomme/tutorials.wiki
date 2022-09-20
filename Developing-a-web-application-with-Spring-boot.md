@@ -36,10 +36,16 @@ What is our interest is in the folder `src` where the structure is as follows:
 
 The java folder will contain all back-end java files, and the resources folder will contain all front-end files.
 
+
 Now is the time to create the web application!
 
+
+
 ### Front-end 
-Let's start with the HTML file.
+Let's start with the HTML file `home.html` that we create in the folder `template`.
 
-## Front-end 
+## Back-end 
 
+### Run the project with maven
+
+First, compile the project with the command `maven package`. Then run the project with the command ` java -jar .\target\springTutorial-0.0.1-SNAPSHOT.jar`. It is usually easier to use IDE such as [inteliJ](https://www.jetbrains.com/idea/)
