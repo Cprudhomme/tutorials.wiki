@@ -167,6 +167,7 @@ The javascript part aims to ask the server for the process states and update the
 ```
 To optain a dynamique update, the server will be call every 500ms by using the function `setInterval(frame, 500);
 ```js
+ var width = 0;
  function frame() {
 
                               if (width >= 100) {
