@@ -410,7 +410,7 @@ The first method answering the URL `/` return a String corresponding to the HTML
         return "home";
     }
 ``` 
-The second method answering the URL `/process` return a Java instance of `Progress` extracted from the model.
+The second method answering the URL `/process` return a Java instance of `Progress` extracted from the model. Spring parse it in `@ResponseBody`.
 ```java
     @GetMapping( "/progress")
     public @ResponseBody Progress getProgress() {
