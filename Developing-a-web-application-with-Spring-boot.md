@@ -2,13 +2,13 @@
 In this tutorial, we will see how to set up the building blocks of a web application with Spring boot.
 The application will be able to retrieve information from a server and will have a progress bar for long tasks such as follow:
 
-% IMAGE
+![grafik](https://user-images.githubusercontent.com/12232328/191271671-37fbfd24-241f-48b2-85be-2a1bd7112c1e.png)
 
 The application follows the MVC architecture and is thus composed of several files as illustrated below:
 ![application architecture](https://github.com/Cprudhomme/tutorials/blob/main/001_architecture.drawio.png)
 
 The front-end application comprises an HTML web page called `home.html`, a CSS file called `home.css`, and a Javascript file called `home.js`.
-The back-end of the application is composed of the main java class called `main.java`, a controller called `HomeController.java`, a model called `HomeModel.java`, and two other models called `DataModel.java` and `Progress.java`.
+The application's back-end is composed of the main java class called `main.java`, a controller called `HomeController.java`, a model called `HomeModel.java`, and two other models called `DataModel.java` and `Progress.java`.
 
 Let's take a look at the application workflow illustrated below:
 
