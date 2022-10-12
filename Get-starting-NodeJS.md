@@ -93,3 +93,37 @@ app.use((req, res, next) => {
 ```
 
 Run the server: `nodemon server`
+
+
+## Connect to MangoDB
+
+First install mangoose: `npm install mongoose`, then import it `const mongoose = require('mongoose');`
+
+In your `backend `folder, create a folder called `models` to store JS schema use by mango like the following: 
+
+Create an account in mango atlas and create a user with password and all right. Then install the extension `MongoDB for VS Code` in VisualCode if you use it.
+
+```js
+const mongoose = require('mongoose');
+
+const schema = mongoose.Schema({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+});
+
+module.exports = mongoose.model('dataExample', schema);
+```
+
+Then you can retrieve the schema as follows:
+```js
+const dataExample= require('./models/dataExample');
+```
+
+
+## Manage user authentication
+`npm install mongoose-unique-validator`
+`npm install bcrypt`
+`npm install jsonwebtoken`
+
+## Manage files
+`npm install multer`
